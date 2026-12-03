@@ -78,7 +78,7 @@ function PlanForm({
   return (
     <form onSubmit={submit} noValidate className={`${ui.card} flex flex-col gap-4`}>
       <h2 className="text-xl font-semibold">Plan a workout</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @min-[640px]:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor={routineField} className="text-sm text-muted">
             Routine

@@ -8,11 +8,13 @@ vi.mock('next/navigation', () => ({
 const { AuthForm } = await import('./auth-form');
 
 describe('AuthForm', () => {
-  it('signs in with labeled email and password fields that password managers recognise', () => {
+  it('signs in with username and password, defaulting to admin', () => {
     const html = renderToStaticMarkup(<AuthForm mode="login" next="/" />);
-    expect(html).toMatch(/<label[^>]*>Email<\/label>/);
+    expect(html).toMatch(/<label[^>]*>Username<\/label>/);
+    expect(html).toContain('value="admin"');
+    expect(html).not.toContain('type="email"');
     expect(html).toMatch(/<label[^>]*>Password<\/label>/);
-    expect(html).toMatch(/autocomplete="email"/i);
+    expect(html).toMatch(/autocomplete="username"/i);
     expect(html).toMatch(/autocomplete="current-password"/i);
     expect(html).toContain('type="submit"');
     expect(html).toContain('>Sign in<');

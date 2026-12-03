@@ -5,12 +5,17 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 72; // bcrypt ignores anything longer
 export const MAX_DISPLAY_NAME_LENGTH = 50; // matches profiles.display_name
 
-export type FieldErrors = Partial<Record<'displayName' | 'email' | 'password', string>>;
+export type FieldErrors = Partial<Record<'displayName' | 'username' | 'password', string>>;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,49}$/;
+
+/** Internal address only; local username accounts do not receive email. */
+export function usernameToEmail(username: string): string {
+  return `${username.trim().toLowerCase()}@ifit.test`;
+}
 
 export interface CredentialsInput {
-  email: string;
+  username: string;
   password: string;
   displayName?: string;
 }
@@ -21,10 +26,12 @@ export function validateCredentials(
   mode: 'login' | 'signup',
 ): FieldErrors {
   const errors: FieldErrors = {};
-  const email = input.email.trim();
+  const username = input.username.trim();
 
-  if (!email) errors.email = 'Enter your email address.';
-  else if (!EMAIL_PATTERN.test(email)) errors.email = 'Enter an email address like name@example.com.';
+  if (!username) errors.username = 'Enter your username.';
+  else if (!USERNAME_PATTERN.test(username)) {
+    errors.username = 'Use 1–50 letters, numbers, underscores or hyphens, starting with a letter or number.';
+  }
 
   if (!input.password) {
     errors.password = 'Enter your password.';
@@ -51,16 +58,16 @@ interface AuthErrorLike {
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_credentials: "That email and password don't match. Check them and try again.",
+  invalid_credentials: "That username and password don't match. Check them and try again.",
   email_not_confirmed:
     'Confirm your email first. Open the link we sent you, then sign in.',
-  user_already_exists: 'An account with that email already exists. Try signing in instead.',
-  email_exists: 'An account with that email already exists. Try signing in instead.',
+  user_already_exists: 'That username already exists. Try signing in instead.',
+  email_exists: 'That username already exists. Try signing in instead.',
   weak_password: 'Choose a stronger password: longer, and not a common one.',
   over_email_send_rate_limit: 'Too many emails were sent. Wait a few minutes and try again.',
   over_request_rate_limit: 'Too many attempts. Wait a minute and try again.',
   signup_disabled: 'New sign-ups are turned off for this app.',
-  email_address_invalid: 'That email address was not accepted. Try a different one.',
+  email_address_invalid: 'That username was not accepted. Try a different one.',
   session_expired: 'Your session expired. Please sign in again.',
 };
 

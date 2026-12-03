@@ -11,6 +11,7 @@ import {
   authErrorMessage,
   MIN_PASSWORD_LENGTH,
   validateCredentials,
+  usernameToEmail,
   type FieldErrors,
 } from '@/lib/auth/messages';
 import { safeNextPath } from '@/lib/auth/routes';
@@ -23,10 +24,10 @@ type Status =
   | { type: 'idle' }
   | { type: 'pending' }
   | { type: 'error'; message: string }
-  | { type: 'check-email'; email: string };
+  | { type: 'confirmation-unavailable' };
 
 /**
- * Email/password sign-in or sign-up. Typed values stay in the form after a
+ * Username/password sign-in or sign-up. Typed values stay in the form after a
  * failure so the user can fix and retry; success is only shown after Supabase
  * answers.
  */
@@ -51,7 +52,7 @@ export function AuthForm({
     if (status.type === 'pending') return;
     const form = new FormData(event.currentTarget);
     const input = {
-      email: String(form.get('email') ?? '').trim(),
+      username: String(form.get('username') ?? '').trim(),
       password: String(form.get('password') ?? ''),
       displayName: String(form.get('displayName') ?? '').trim(),
     };
@@ -68,11 +69,11 @@ export function AuthForm({
       const auth = browserSupabase().auth;
       if (signup) {
         const { data, error } = await auth.signUp({
-          email: input.email,
+          email: usernameToEmail(input.username),
           password: input.password,
           options: {
             // Read by the 0001_identity sign-up trigger to name the profile.
-            data: input.displayName ? { display_name: input.displayName } : {},
+            data: { display_name: input.displayName || input.username },
             emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(safeNextPath(next))}`,
           },
         });
@@ -80,12 +81,12 @@ export function AuthForm({
         if (!data.session) {
           // Email confirmation is on (or the address is already registered;
           // Supabase deliberately does not say which).
-          setStatus({ type: 'check-email', email: input.email });
+          setStatus({ type: 'confirmation-unavailable' });
           return;
         }
       } else {
         const { error } = await auth.signInWithPassword({
-          email: input.email,
+          email: usernameToEmail(input.username),
           password: input.password,
         });
         if (error) throw error;
@@ -100,15 +101,15 @@ export function AuthForm({
     }
   }
 
-  if (status.type === 'check-email') {
+  if (status.type === 'confirmation-unavailable') {
     return (
-      <Alert tone="success" title="Check your email">
+      <Alert tone="danger" title="Account could not be signed in">
         <p>
-          We sent a confirmation link to <strong>{status.email}</strong>. Open it on this device
-          to finish creating your account, then you&apos;ll be signed in.
+          Try signing in if this username already exists. New username accounts require
+          email confirmation to be disabled in the local authentication settings.
         </p>
         <p className="mt-2">
-          Already confirmed?{' '}
+          Already have an account?{' '}
           <Link href="/login" className="font-semibold text-brand underline">
             Sign in
           </Link>
@@ -136,15 +137,16 @@ export function AuthForm({
         />
       ) : null}
       <TextField
-        label="Email"
-        name="email"
-        type="email"
-        inputMode="email"
-        autoComplete="email"
+        label="Username"
+        name="username"
+        type="text"
+        autoComplete="username"
+        defaultValue={signup ? undefined : 'admin'}
+        maxLength={50}
         autoCapitalize="none"
         spellCheck={false}
         required
-        error={errors.email}
+        error={errors.username}
       />
       <TextField
         label="Password"

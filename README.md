@@ -50,6 +50,50 @@ Run both the Next.js frontend and the FastAPI backend locally.
 
 ## Local setup
 
+### Fully local database and authentication (no cloud account)
+
+With Docker running, the Supabase CLI installed, Node.js 24 and Python 3.12,
+run these commands from the repository root after installing the dependencies below:
+
+```bash
+supabase start
+python3 scripts/configure-local.py
+```
+
+The checked-in Supabase configuration applies the migrations and exercise seed on
+first startup. The configuration helper writes browser-safe local connection settings
+to the ignored environment files; it refuses to overwrite different existing settings.
+No hosted Supabase project or cloud credentials are required. Local email confirmation
+is disabled so you can create an account and sign in immediately.
+
+Sign-in and signup use usernames, not email addresses. Usernames are case-insensitive
+and accept 1–50 letters, numbers, underscores or hyphens, starting with a letter or number.
+The login form defaults to `admin`. Internally, authentication maps usernames to
+`<username>@ifit.test`; these are local identifiers, not deliverable email addresses.
+Email confirmation must remain disabled for this username flow. Existing email-based
+accounts must be migrated before they can use username login. The default form value
+does not automatically create an account or grant administrator privileges.
+
+Start the API and frontend in separate terminals:
+
+```bash
+.venv/bin/python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+```bash
+npm --prefix frontend run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Use `.venv312/bin/python` instead if that is your Python 3.12 environment.
+Open http://localhost:3000. Local Supabase Studio is at http://127.0.0.1:54323,
+and the local email inbox is at http://127.0.0.1:54324.
+Stop the app terminals with Ctrl+C and run `supabase stop` to stop its local services.
+Do not run `supabase db reset` unless you intend to delete local workout/account data.
+The Supabase CLI exposes its development containers on network interfaces by default;
+use a trusted network/firewall and never expose these default local credentials publicly.
+
+The following setup instructions describe the alternative hosted Supabase option.
+
 ### Prerequisites
 
 - Git and access to this repository.

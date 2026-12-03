@@ -5,7 +5,7 @@ export interface NavItem {
   label: string;
 }
 
-/** Bottom tab bar on phones, header links on wider screens. */
+/** Bottom tabs in both the phone preview and the full-screen mobile layout. */
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/', label: 'Today' },
   { href: '/routines', label: 'Routines' },

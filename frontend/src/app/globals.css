@@ -68,6 +68,74 @@ body {
   font-family: var(--font-sans);
 }
 
+.phone-frame {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.phone-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--background);
+}
+
+.phone-content {
+  scrollbar-width: thin;
+}
+
+.phone-camera,
+.phone-home {
+  display: none;
+}
+
+/* Put the phone preview on a desktop canvas; leave touch devices unframed. */
+@media (min-width: 540px) and (hover: hover) and (pointer: fine) {
+  .phone-stage {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: radial-gradient(ellipse at top, var(--surface-muted), var(--background) 70%);
+  }
+
+  .phone-frame {
+    display: grid;
+    grid-template-rows: 1.5rem minmax(0, 1fr) 1.25rem;
+    width: 426px;
+    height: min(900px, calc(100dvh - 2rem));
+    padding: 0 8px;
+    border: 1px solid #475569;
+    border-radius: 2.5rem;
+    background: #111827;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+  }
+
+  .phone-screen {
+    overflow: clip;
+    border-radius: 1.65rem;
+  }
+
+  .phone-camera,
+  .phone-home {
+    display: block;
+    place-self: center;
+    border-radius: 999px;
+  }
+
+  .phone-camera {
+    width: 3.5rem;
+    height: 0.45rem;
+    background: #475569;
+  }
+
+  .phone-home {
+    width: 6rem;
+    height: 0.2rem;
+    background: #94a3b8;
+  }
+}
+
 /* Visible keyboard focus everywhere; mouse clicks do not show the ring. */
 :focus-visible {
   outline: 3px solid var(--focus);

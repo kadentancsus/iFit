@@ -8,12 +8,12 @@ test('a planned workout can be started, resumed, logged, swapped, and reopened f
   test.skip(process.env.IFIT_E2E_SIGNUP !== '1', 'Requires a disposable Supabase project with email confirmation off.');
   test.setTimeout(60_000);
 
-  const email = `workout-${randomUUID()}@ifit.test`;
+  const username = `workout-${randomUUID()}`;
   const password = randomUUID();
   const routine = 'Browser test workout';
 
   await page.goto('/signup');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -68,7 +68,7 @@ test('a planned workout can be started, resumed, logged, swapped, and reopened f
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('link', { name: 'History', exact: true })).toBeVisible();

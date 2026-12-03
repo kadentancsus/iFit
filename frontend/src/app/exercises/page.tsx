@@ -26,8 +26,8 @@ export default async function ExercisesPage({ searchParams }: PageProps<'/exerci
       <h1 className="text-3xl font-bold tracking-tight">Exercises</h1>
 
       {/* A plain GET form, so filtering works before any JavaScript loads. */}
-      <form role="search" className={`${ui.card} grid gap-3 sm:grid-cols-3`}>
-        <div className="flex flex-col gap-1 sm:col-span-3">
+      <form role="search" className={`${ui.card} grid gap-3 @min-[640px]:grid-cols-3`}>
+        <div className="flex flex-col gap-1 @min-[640px]:col-span-3">
           <label htmlFor="search" className="text-sm text-muted">
             Search by name
           </label>
@@ -85,7 +85,7 @@ export default async function ExercisesPage({ searchParams }: PageProps<'/exerci
           <p className="text-sm text-muted" aria-live="polite">
             {result.data.length} {result.data.length === 1 ? 'exercise' : 'exercises'}
           </p>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 @min-[640px]:grid-cols-2">
             {result.data.map((exercise) => (
               <li key={exercise.id}>
                 <Link

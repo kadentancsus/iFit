@@ -12,7 +12,7 @@ export default async function ProfilePage() {
     <>
       <PageHeader
         title="Profile"
-        description={user.email ? `Signed in as ${user.email}` : undefined}
+        description={user.email ? `Signed in as ${user.email.split('@')[0]}` : undefined}
       />
       <ProfileSettings />
     </>

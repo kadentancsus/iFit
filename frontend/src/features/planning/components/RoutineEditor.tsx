@@ -124,7 +124,7 @@ function ExerciseRow({
         {exercise ? <p className="text-sm capitalize text-muted">{exercise.equipment}</p> : null}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 @min-[640px]:grid-cols-4">
         <TargetField
           label="Sets"
           value={row.targetSets}

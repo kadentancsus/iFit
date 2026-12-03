@@ -39,43 +39,43 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await currentUser();
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold"
-        >
-          Skip to content
-        </a>
-        {/* No backdrop-filter here: it would trap the fixed phone tab bar inside the header. */}
-        <header className="sticky top-0 z-40 border-b border-border bg-surface">
-          <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-4 px-4">
-            <Link
-              href="/"
-              className="flex min-h-11 items-center text-lg font-bold tracking-tight text-brand"
+      <body className="phone-stage min-h-full">
+        <div className="phone-frame">
+          <div className="phone-camera" aria-hidden="true" />
+          <div className="phone-screen @container">
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold"
             >
-              iFit
-            </Link>
-            {user ? (
-              <>
-                <AppNav />
-                <div className="flex items-center gap-1">
-                  <AppProfileLink />
-                  <SignOutButton />
-                </div>
-              </>
-            ) : null}
+              Skip to content
+            </a>
+            <header className="shrink-0 border-b border-border bg-surface">
+              <div className="flex h-14 items-center justify-between gap-4 px-4">
+                <Link
+                  href="/"
+                  className="flex min-h-11 items-center text-lg font-bold tracking-tight text-brand"
+                >
+                  iFit
+                </Link>
+                {user ? (
+                  <div className="flex items-center gap-1">
+                    <AppProfileLink />
+                    <SignOutButton />
+                  </div>
+                ) : null}
+              </div>
+            </header>
+            <main
+              id="main"
+              tabIndex={-1}
+              className="phone-content min-h-0 w-full flex-1 overflow-y-auto overscroll-y-contain px-4 py-6"
+            >
+              {children}
+            </main>
+            {user ? <AppNav /> : null}
           </div>
-        </header>
-        <main
-          id="main"
-          className={
-            user
-              ? "mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6"
-              : "mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6"
-          }
-        >
-          {children}
-        </main>
+          <div className="phone-home" aria-hidden="true" />
+        </div>
       </body>
     </html>
   );
