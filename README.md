@@ -37,7 +37,7 @@ Native smartwatch support, QR equipment installations and social features are ou
 | Runtime | Node.js LTS compatible with the pinned Next.js version |
 | Application | Next.js App Router, React and Python |
 | Styling | Tailwind CSS |
-| Backend operations | Next.js Server Actions; Route Handlers for necessary HTTP endpoints/auth callbacks |
+| Backend API | FastAPI on Python 3.12 |
 | Database | Supabase PostgreSQL |
 | Authentication | Supabase Auth |
 | Authorization | PostgreSQL Row-Level Security and server-side ownership checks |
@@ -46,76 +46,75 @@ Native smartwatch support, QR equipment installations and social features are ou
 | Package management | npm with a shared `package-lock.json` |
 | Version control | Git and GitHub |
 
-All contributors use the same application and pinned dependencies. No separate Python backend is required.
+Run both the Next.js frontend and the FastAPI backend locally.
 
 ## Local setup
 
 ### Prerequisites
 
 - Git and access to this repository.
-- The Node.js version specified by `.nvmrc` and `package.json` once implemented.
-- npm.
+- Node.js 24 with npm and Python 3.12.
 - A configured Supabase project with email/password authentication enabled.
 
 The Next.js app runs on localhost and can connect to Supabase over the internet. Local execution does not imply offline operation.
 
 ### 1. Clone and install
 
-Replace the placeholders with this repository's actual URL and directory:
-
 ```bash
-git clone <REPOSITORY_URL>
-cd <REPOSITORY_DIRECTORY>
-npm ci
+git clone https://github.com/kadentancsus/iFit.git
+cd iFit
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
 ```
-
-`npm ci` requires the committed package manifest and lockfile. If the application foundation has not been merged yet, these commands will not be available until it is implemented.
 
 ### 2. Configure environment variables
 
-Use the repository's `.env.example` as the authoritative list once implemented. Copy it to `.env.local` and fill in your own development values.
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
+```
 
-The Supabase integration needs the project URL and a browser-safe publishable/anonymous key. Use the exact variable names expected by the code and example file. Never expose a service-role key in browser code or commit credentials.
-
-Configure any required authentication redirects to allow the local application URL, normally `http://localhost:3000`, including the callback path used by the implementation.
+Set the same development Supabase project URL and publishable (or legacy anon) key in both files. If email confirmation is enabled, add `http://localhost:3000/auth/confirm` to the project's Auth redirect URLs. Keep credentials out of Git.
 
 ### 3. Initialize the database
 
-Apply the repository's versioned SQL migrations in order, followed by its idempotent exercise/template seed. The agreed migration order is:
-
-1. Identity and profiles.
-2. Exercise catalog, routines and scheduling.
-3. Workout sessions, set logs and history.
-
-Use the database scripts actually committed to the repository. Exact script names and prerequisites must be added when implemented; do not run an invented migration command. Apply development seed/migrations only to the intended development database.
+Apply every SQL file in `supabase/migrations/` in filename order to your development project, then run `supabase/seed.sql` to load the exercise catalog and routine templates. For a project that already has iFit data, apply only the migrations it still needs.
 
 ### 4. Start the app
 
-The implementation must provide:
+From the repository root, start the API with the virtual environment active:
 
 ```bash
-npm run dev
+python -m uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If that port is occupied, use the address printed by the development server and update authentication redirect settings as needed.
+In another terminal at the repository root, start the frontend:
+
+```bash
+npm --prefix frontend run dev
+```
+
+Open [iFit](http://localhost:3000). If Next.js uses a different port, add that frontend origin to `FRONTEND_ORIGINS` in `backend/.env` and update the Supabase redirect URL.
 
 For a local production build:
 
 ```bash
-npm run build
-npm start
+npm --prefix frontend run build
+npm --prefix frontend start
 ```
 
 No deployment, hosting account or public application URL is required.
 
 ## Development checks
 
-The implementation is expected to expose these scripts:
+With the Python virtual environment active, run from the repository root:
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-npm run test:e2e
-npm run build
+scripts/check.sh
+scripts/verify-database.sh
+scripts/verify-api.sh
 ```
+
+The database and API integration checks use disposable Docker containers. For browser checks, run `npx playwright install chromium` from `frontend`, then use `npm run test:e2e -- --smoke` to check startup. Set `IFIT_E2E_SIGNUP=1` and run `npm run test:e2e` against a disposable seeded Supabase project with email confirmation disabled to exercise the full workout flow.

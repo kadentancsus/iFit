@@ -13,10 +13,18 @@ from postgrest import AsyncPostgrestClient
 from postgrest.exceptions import APIError
 
 from app.contracts.catalog import LastPerformance
-from app.contracts.workout import WorkoutDetail, WorkoutExercise
+from app.contracts.workout import SwapExerciseInput, SwapResult, WorkoutDetail, WorkoutExercise
 from app.core.responses import ApiError
 
-from .schemas import LogSetInput, SessionExercise, SetLog, StartWorkoutInput, WorkoutSession
+from .schemas import (
+    LogSetInput,
+    RestState,
+    SessionExercise,
+    SetLog,
+    StartWorkoutInput,
+    UpdateSetInput,
+    WorkoutSession,
+)
 
 T = TypeVar("T")
 
@@ -240,3 +248,64 @@ class WorkoutService:
         )
         row = rpc_row(result.data)
         return set_model(row)
+
+    async def finish(self, session_id: UUID, operation_id: UUID) -> WorkoutDetail:
+        await database_call(
+            self.db.rpc(
+                "workout_finish",
+                {"p_session_id": str(session_id), "p_operation_id": str(operation_id)},
+            ).execute()
+        )
+        return await self.get_workout(session_id)
+
+    async def save_rest(self, session_id: UUID, state: RestState) -> RestState:
+        params: dict[str, Any] = {
+            "p_session_id": str(session_id),
+            "p_status": state.status,
+            "p_ends_at": state.ends_at.isoformat() if state.ends_at else None,
+            "p_remaining_seconds": state.remaining_seconds,
+        }
+        result = await database_call(
+            self.db.rpc("workout_save_rest", params).execute()
+        )
+        return session_model(rpc_row(result.data)).rest_state
+
+    async def update_set(self, set_id: UUID, payload: UpdateSetInput) -> SetLog:
+        params: dict[str, Any] = {
+            "p_set_id": str(set_id),
+            "p_reps": payload.reps,
+            "p_weight_kg": payload.weight_kg,
+            "p_load_mode": payload.load_mode,
+        }
+        result = await database_call(
+            self.db.rpc("workout_update_set", params).execute()
+        )
+        return set_model(rpc_row(result.data))
+
+    async def set_deleted(self, set_id: UUID, deleted: bool) -> SetLog:
+        params: dict[str, Any] = {"p_set_id": str(set_id), "p_deleted": deleted}
+        result = await database_call(
+            self.db.rpc("workout_delete_set", params).execute()
+        )
+        return set_model(rpc_row(result.data))
+
+    async def swap(self, payload: SwapExerciseInput) -> SwapResult:
+        params: dict[str, Any] = {
+            "p_session_exercise_id": str(payload.session_exercise_id),
+            "p_replacement_exercise_id": str(payload.replacement_exercise_id),
+            "p_operation_id": str(payload.operation_id),
+            "p_remaining_targets": payload.remaining_targets.model_dump(by_alias=True),
+        }
+        result = await database_call(
+            self.db.rpc("workout_swap_exercise", params).execute()
+        )
+        replacement = exercise_model(rpc_row(result.data))
+        original = await database_call(
+            self.db.table("session_exercises")
+            .select("*")
+            .eq("id", str(payload.session_exercise_id))
+            .eq("owner_id", self.owner_id)
+            .limit(1)
+            .execute()
+        )
+        return SwapResult(replaced=exercise_model(rpc_row(original.data)), replacement=replacement)

@@ -51,6 +51,7 @@ OPERATIONS: Final[tuple[Operation, ...]] = (
     Operation("logSet", "POST", "/sets", "sina"),
     Operation("updateSet", "PATCH", "/sets/{setId}", "sina"),
     Operation("deleteSet", "DELETE", "/sets/{setId}", "sina"),
+    Operation("restoreSet", "POST", "/sets/{setId}/restore", "sina"),
     Operation("swapExercise", "POST", "/swaps", "sina"),
     Operation("saveRestState", "PUT", "/workouts/{sessionId}/rest", "sina"),
     Operation("finishWorkout", "POST", "/workouts/{sessionId}/finish", "sina"),

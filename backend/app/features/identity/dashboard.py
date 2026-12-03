@@ -75,17 +75,18 @@ def summarize_session(
 
 
 async def recent_sessions(
-    db: AsyncPostgrestClient, user_id: str, limit: int = RECENT_SESSIONS
+    db: AsyncPostgrestClient, user_id: str, limit: int = RECENT_SESSIONS, offset: int = 0
 ) -> list[WorkoutSummary]:
     """The caller's latest finished or stopped workouts, newest first."""
-    sessions = await rows(
+    query = (
         db.table("workout_sessions")
         .select(_SESSION_COLUMNS)
         .eq("owner_id", user_id)
         .neq("status", "active")
         .order("started_at", desc=True)
-        .limit(limit)
+        .order("id", desc=True)
     )
+    sessions = await rows(query.range(offset, offset + limit - 1) if offset else query.limit(limit))
     if not sessions:
         return []
 

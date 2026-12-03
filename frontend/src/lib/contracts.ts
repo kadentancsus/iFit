@@ -342,6 +342,7 @@ export const API_ROUTES = {
   logSet: { method: 'POST', path: '/sets' },
   updateSet: { method: 'PATCH', path: '/sets/{setId}' },
   deleteSet: { method: 'DELETE', path: '/sets/{setId}' },
+  restoreSet: { method: 'POST', path: '/sets/{setId}/restore' },
   swapExercise: { method: 'POST', path: '/swaps' },
   saveRestState: { method: 'PUT', path: '/workouts/{sessionId}/rest' },
   finishWorkout: { method: 'POST', path: '/workouts/{sessionId}/finish' },
